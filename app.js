@@ -233,7 +233,7 @@
     if (todayUTC < DUE_UTC) {
       const diff = Math.round((DUE_UTC - todayUTC) / 86400000);
       $('#heroDday').textContent = `출산 예정일 D-${diff}`;
-      $('#heroSub').textContent = `2027. 4. 12 만나요 · 이유식은 2027. 10. 12부터`;
+      $('#heroSub').textContent = `2027. 4. 12 만나요 · 이유식은 10. 12부터`;
       $('#heroFill').style.width = '0%'; $('#heroTick').style.left = '0%';
       $('#heroProg').textContent = `아직 만나기 전이에요 · 이유식 시작까지 ${Math.round((WEAN_UTC - todayUTC) / 86400000)}일`;
     } else if (todayUTC < WEAN_UTC) {
