@@ -1,10 +1,7 @@
-/* 토실이 이유식 플래너 — Muse(_muse) · 도완 · 명주 · 토실이 (출산 예정일 2027. 4. 12, 이유식 시작 2027. 10. 12)
-   기존 토실이네와 같은 Firebase 프로젝트(tosil-family)를 써요.
-   SDK용 apiKey 값은 GitHub/Muse 도구 출력에서 가려져서 그대로 복사할 수 없었어요.
-   그래서 일일 기록(tosil-daily_muse/app.js)과 똑같이 공개 databaseURL로
-   RTDB REST API를 직접 써요. 경로 tosil_story/weaning_muse/ 는 다른 AI가 쓰는
-   경로와 겹치지 않아요. 나중에 RTDB 규칙을 로그인 필수로 바꾸면, 그때
-   tosil-story/app.js의 FB_CONFIG를 그대로 가져와 SDK 방식으로 바꾸면 돼요. */
+/* 토실이 이유식 플래너 — 엄마 · 아빠 · 토실이 (출산 예정일 2027. 4. 12, 이유식 시작 2027. 10. 12)
+   기존 토실이네 사이트와 같은 Firebase 프로젝트(tosil-family)의 실시간 DB를 써요.
+   경로는 가족 사이트가 함께 쓰는 열린 영역 tosil_story/home/muse_weaning/ 이고,
+   on('value') 로 구독해서 어느 폰·어느 브라우저에서 고쳐도 바로 반영돼요. */
 (() => {
   'use strict';
 
@@ -114,8 +111,6 @@
 
   /* ── 저장소 ── */
   const LS_KEY = 'tosil.weaning_muse.v1';
-  const FB_DB = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const FB_ROOT = 'tosil_story/weaning_muse';
 
   const store = {
     get(fb) { try { const v = localStorage.getItem(LS_KEY); return v == null ? fb : JSON.parse(v); } catch (e) { return fb; } },
@@ -172,40 +167,63 @@
     $('.sync__text', el).textContent = text;
   }
 
-  /* ── Firebase REST 동기화 (SDK 없이, 로그인 없이 읽고 쓰는 공개 경로) ── */
-  let fbTimer = null;
-  async function fbFetch(path, opts, timeoutMs = 8000) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  /* ── Firebase 실시간 동기화 (tosil-family · 가족 사이트가 함께 쓰는 열린 경로) ── */
+  const FB_CONFIG = {
+    apiKey: 'AIzaSyCvKMCwlJ-C0hgNQU_9mdWckhWciYa49js',
+    authDomain: 'tosil-family.firebaseapp.com',
+    databaseURL: 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'tosil-family',
+    storageBucket: 'tosil-family.firebasestorage.app',
+    messagingSenderId: '1017568368990',
+    appId: '1:1017568368990:web:f6a30f86556847b01957cf'
+  };
+  const FB_ROOT = 'tosil_story/home/muse_weaning';
+  const SECTIONS = ['foods', 'plan', 'shop'];
+  const SYNC_ON = '실시간 동기화 중 · 두 폰 함께 써요';
+  const SYNC_ERR = '동기화 안 됨 · 지금은 이 기기에만 저장돼요';
+  let db = null;
+  const fbTimers = {};
+
+  const fbRef = (path) => db.ref(FB_ROOT + (path ? '/' + path : ''));
+
+  function initSync() {
+    if (!window.firebase || typeof window.firebase.database !== 'function') { paintSync('err', SYNC_ERR); return; }
     try {
-      const r = await fetch(`${FB_DB}/${FB_ROOT}/${path}.json`, { ...opts, signal: ctrl.signal });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return await r.json();
-    } finally { clearTimeout(t); }
-  }
-  function touchMeta(section) { state.meta[section] = Date.now(); }
-  async function fbPut(section) {
-    touchMeta(section); saveLocal();
-    try {
-      await fbFetch(section, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: state[section], updatedAt: state.meta[section] }) });
-      paintSync('on', '실시간 동기화 중 · 두 폰 함께 써요');
-    } catch (e) { paintSync('err', '동기화 안 됨 · 지금은 이 기기에만 저장돼요'); }
-  }
-  function schedulePush(section) { clearTimeout(fbTimer); fbTimer = setTimeout(() => fbPut(section), 600); }
-  async function fbPullAll() {
-    try {
-      const res = await Promise.all(['foods', 'plan', 'shop'].map((s) => fbFetch(s).catch(() => null)));
-      ['foods', 'plan', 'shop'].forEach((s, i) => {
-        const remote = res[i];
-        if (remote && typeof remote === 'object' && remote.data != null) {
-          if ((remote.updatedAt || 0) >= (state.meta[s] || 0)) { state[s] = remote.data; state.meta[s] = remote.updatedAt || 0; }
-          else schedulePush(s);
+      const app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FB_CONFIG);
+      db = firebase.database(app);
+    } catch (e) { paintSync('err', SYNC_ERR); return; }
+
+    db.ref('.info/connected').on('value', (snap) => {
+      const on = snap.val() === true;
+      paintSync(on ? 'on' : 'off', on ? SYNC_ON : '연결 대기 중 · 곧 다시 연결돼요');
+    });
+
+    SECTIONS.forEach((section) => {
+      fbRef(section).on('value', (snap) => {
+        const remote = snap.val();
+        if (!remote || typeof remote !== 'object') return;
+        const rAt = Number(remote.updatedAt) || 0;
+        const lAt = Number(state.meta[section]) || 0;
+        if (rAt > lAt) {
+          /* 빈 목록은 DB에서 사라지므로 null이면 비어 있는 것으로 봐요 */
+          state[section] = remote.data == null ? (section === 'shop' ? [] : {}) : remote.data;
+          state.meta[section] = rAt;
+          saveLocal(); renderAll();
+        } else if (lAt > rAt) {
+          pushSection(section);
         }
-      });
-      paintSync('on', '실시간 동기화 중 · 두 폰 함께 써요');
-    } catch (e) { paintSync('err', '동기화 안 됨 · 지금은 이 기기에만 저장돼요'); }
-    saveLocal(); renderAll();
+      }, (err) => { console.warn('[weaning] ' + section + ' 동기화 실패', err && err.code); paintSync('err', SYNC_ERR); });
+    });
   }
+
+  function pushSection(section) {
+    if (!db) return;
+    state.meta[section] = Date.now();
+    saveLocal();
+    fbRef(section).set({ data: state[section], updatedAt: state.meta[section] })
+      .catch(() => paintSync('err', SYNC_ERR));
+  }
+  function schedulePush(section) { clearTimeout(fbTimers[section]); fbTimers[section] = setTimeout(() => pushSection(section), 400); }
 
   /* ── 히어로 ── */
   function renderHero() {
@@ -533,6 +551,11 @@
   /* ── 시작 ── */
   viewWeek = mondayOf(dayKey());
   renderAll();
-  fbPullAll();
-  setInterval(fbPullAll, 60000);
+  initSync();
+
+  /* ── 맨 위로 버튼 ── */
+  const toTop = $('#toTop');
+  const onScroll = () => toTop.classList.toggle('is-on', window.scrollY > 320);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 })();
