@@ -1,0 +1,192 @@
+/* 토실이 이유식 플래너 — Muse(_muse) · 기존 토실이네(토실 스토리·일일 기록)와 같은 파스텔 + 크레파스 낙서체 */
+:root{
+  --sage:#6FAE8E; --sage-deep:#468466; --sage-soft:#EDF7F1;
+  --pink:#E08E9E; --pink-deep:#B85A70; --pink-soft:#FCEDF0;
+  --blue:#7E96BE; --blue-deep:#54709C; --blue-soft:#EDF2FA;
+  --orange:#C9835B; --orange-deep:#A85F37; --orange-soft:#FBEDE2;
+  --lav:#9B8AC4; --lav-deep:#6F5B9E; --lav-soft:#F1EDFA;
+  --ink:#3A342E; --muted:#8A7F74; --line:#EFE6DA; --bg:#FFF9F2; --card:#FFFFFF;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.55;
+}
+h1,h2,h3{font-family:"Gowun Batang",serif; margin:0}
+button{font:inherit; color:inherit; cursor:pointer}
+input,textarea,select{font:inherit; color:inherit}
+a{color:var(--sage-deep)}
+code{font-size:.85em; background:var(--sage-soft); padding:1px 5px; border-radius:6px}
+
+.top{background:#FFFDF8; border-bottom:1px solid var(--line)}
+.top__inner{max-width:640px; margin:0 auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px}
+.top__home{text-decoration:none; font-weight:700; color:var(--ink); font-size:14px}
+.top__by{font-size:12px; color:var(--muted)}
+.top__by b{color:var(--sage-deep)}
+.wrap{max-width:640px; margin:0 auto; padding:16px 16px 48px}
+
+/* 히어로 */
+.hero{position:relative; background:linear-gradient(135deg,var(--orange-soft),var(--pink-soft) 55%,var(--sage-soft)); border:2px dashed #D8CDBE; border-radius:22px; padding:20px 18px 16px; display:flex; flex-wrap:wrap; gap:14px; align-items:center}
+.hero__face{width:84px; height:84px; flex:0 0 84px; border-radius:46% 54% 52% 48%/52% 46% 54% 48%; background:#FFF6D8; border:3px solid #E8B64C; display:grid; place-items:center; transform:rotate(-3deg)}
+.hero__face span{font-size:44px; line-height:1}
+.hero__main{flex:1 1 220px; min-width:220px}
+.hero__eyebrow{margin:0 0 2px; font-size:12px; letter-spacing:.06em; color:var(--orange-deep); font-weight:700}
+.hero h1{font-size:24px}
+.hero__dday{margin:6px 0 0; font-size:20px; font-weight:800; color:var(--pink-deep)}
+.hero__sub{margin:2px 0 0; font-size:13px; color:var(--muted)}
+.hero__bar{position:relative; height:10px; background:#fff; border:1px solid var(--line); border-radius:999px; margin-top:12px}
+.hero__fill{height:100%; background:linear-gradient(90deg,var(--sage),var(--pink)); border-radius:999px; transition:width .4s}
+.hero__tick{position:absolute; top:-4px; width:2px; height:16px; background:var(--orange-deep)}
+.hero__prog{margin:6px 0 0; font-size:12px; color:var(--muted)}
+.sync{margin:8px 0 0; font-size:12px; display:flex; gap:6px; align-items:center; color:var(--muted)}
+.sync__dot{width:9px; height:9px; border-radius:50%; background:#C9BFB2; flex:0 0 9px}
+.sync[data-state="on"] .sync__dot{background:var(--sage)}
+.sync[data-state="err"] .sync__dot{background:#D96A5F}
+
+/* 카드 공통 */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px}
+.sec{font-size:18px; margin:26px 2px 10px}
+.sec small{font-family:"Pretendard Variable",sans-serif; font-size:12px; color:var(--muted); font-weight:400; margin-left:4px}
+.note{font-size:13px; color:var(--muted)}
+.empty{color:var(--muted); font-size:14px; text-align:center; padding:18px 8px; background:#fff; border:1px dashed var(--line); border-radius:var(--radius)}
+.hint{background:var(--orange-soft); border:1px solid #F0D9C4; color:var(--orange-deep); border-radius:12px; padding:10px 12px; font-size:13px; margin:12px 0 0}
+.btn{border:0; border-radius:12px; padding:11px 14px; font-weight:700}
+.btn--sage{background:var(--sage); color:#fff}
+.btn--pink{background:var(--pink); color:#fff}
+.btn--ghost{background:#FFFDF8; border:1px solid var(--line)}
+
+/* 날짜 이동 */
+.daynav{margin-top:14px; display:flex; align-items:center; gap:8px}
+.daynav__btn{width:40px; height:40px; flex:0 0 40px; border-radius:12px; border:1px solid var(--line); background:#FFFDF8; font-size:22px; line-height:1}
+.daynav__mid{flex:1; text-align:center}
+.daynav__mid p{margin:6px 0 0; font-size:13px; color:var(--muted)}
+.daynav__today{margin-top:6px; border:0; background:var(--sage-soft); color:var(--sage-deep); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:700}
+
+/* 탭 */
+.tabs{display:flex; gap:6px; margin-top:14px; flex-wrap:wrap}
+.tab{flex:1 1 18%; padding:11px 4px; border-radius:14px; border:1px solid var(--line); background:#fff; font-weight:700; font-size:13px; white-space:nowrap}
+.tab.is-on{background:var(--sage); border-color:var(--sage); color:#fff}
+.panel{display:none}
+.panel.is-on{display:block}
+
+/* 단계 로드맵 */
+.stage-list{display:flex; flex-direction:column; gap:10px}
+.stage{display:flex; gap:12px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px; cursor:pointer; text-align:left; width:100%}
+.stage.is-now{border:2px solid var(--sage); background:var(--sage-soft)}
+.stage.is-done{opacity:.75}
+.stage__face{width:52px; height:52px; flex:0 0 52px; border-radius:46% 54% 52% 48%/52% 46% 54% 48%; display:grid; place-items:center; font-size:26px; border:2.5px dashed rgba(0,0,0,.16)}
+.stage--pink .stage__face{background:var(--pink-soft)}
+.stage--blue .stage__face{background:var(--blue-soft)}
+.stage--sage .stage__face{background:var(--sage-soft)}
+.stage--lav .stage__face{background:var(--lav-soft)}
+.stage b{font-size:16px; display:block}
+.stage small{color:var(--muted); font-size:12px; display:block; margin-top:2px}
+.stage__badge{margin-left:auto; flex:0 0 auto; font-size:12px; font-weight:700; border-radius:999px; padding:4px 10px; background:var(--sage-soft); color:var(--sage-deep)}
+.stage.is-now .stage__badge{background:var(--sage); color:#fff}
+.stage-detail{margin-top:12px}
+.stage-detail h3{font-size:18px}
+.stage-detail ul{margin:10px 0 0; padding-left:20px; font-size:14px}
+.stage-detail li{margin:3px 0}
+.stage-detail .kvs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px}
+.stage-detail .kv{background:#FFFDF8; border:1px solid var(--line); border-radius:12px; padding:9px 11px; font-size:13px}
+.stage-detail .kv b{display:block; font-size:12px; color:var(--muted)}
+
+/* 첫 재료 */
+.food-cats{display:flex; flex-direction:column; gap:16px}
+.food-cat h3{font-size:15px; margin:0 0 8px}
+.food-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.food{display:flex; gap:8px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 11px; text-align:left; width:100%}
+.food__face{font-size:22px}
+.food b{font-size:14px; display:block}
+.food small{font-size:11px; color:var(--muted)}
+.food__st{margin-left:auto; font-size:12px; font-weight:700; white-space:nowrap}
+.food[data-st="passed"]{background:var(--sage-soft)}
+.food[data-st="passed"] .food__st{color:var(--sage-deep)}
+.food[data-st="testing"]{background:var(--orange-soft); border-color:var(--orange)}
+.food[data-st="testing"] .food__st{color:var(--orange-deep)}
+.food[data-st="reaction"]{background:#FBE7E3; border-color:#D96A5F}
+.food[data-st="reaction"] .food__st{color:#B4453A}
+.testing{margin-top:10px; display:flex; flex-direction:column; gap:8px}
+.test{display:flex; gap:10px; align-items:center; background:#FFFDF8; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px}
+.test b{flex:1}
+.test .daydots{letter-spacing:2px; font-size:16px}
+.test button{border:1px solid var(--line); background:#fff; border-radius:8px; font-size:12px; padding:4px 9px}
+
+/* 주간 식단 */
+.plan-actions{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+.plan-list{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+.day{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px}
+.day.is-today{border:2px solid var(--sage)}
+.day h3{font-size:15px}
+.day h3 span{color:var(--muted); font-size:12px; font-family:"Pretendard Variable",sans-serif; font-weight:400; margin-left:4px}
+.meal{display:flex; gap:8px; align-items:flex-start; border-top:1px dashed var(--line); padding:9px 0 2px; margin-top:8px}
+.meal__tag{flex:0 0 44px; font-size:12px; font-weight:700; color:var(--muted); padding-top:3px}
+.meal__body{flex:1; min-width:0}
+.meal__menu{font-size:14px; font-weight:700; word-break:keep-all}
+.meal__meta{font-size:12px; color:var(--muted); margin-top:1px}
+.meal__note{font-size:13px; color:#5A5148; margin-top:1px}
+.meal button{border:1px solid var(--line); background:#FFFDF8; border-radius:8px; font-size:12px; padding:4px 9px; white-space:nowrap}
+.meal__empty{color:var(--muted); font-size:13px}
+
+/* 레시피 */
+.calc{margin-bottom:12px}
+.calc__row{display:flex; gap:12px; flex-wrap:wrap; margin-top:10px}
+.calc__row label{font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.calc__row input, .calc__row select{border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fff; max-width:110px}
+.calc__out{font-size:16px; font-weight:800; color:var(--sage-deep); margin:10px 0 0}
+.recipe-list{display:flex; flex-direction:column; gap:10px}
+.recipe{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px}
+.recipe__head{display:flex; gap:10px; align-items:center}
+.recipe__face{width:46px; height:46px; flex:0 0 46px; border-radius:46% 54% 52% 48%/52% 46% 54% 48%; display:grid; place-items:center; font-size:24px; border:2.5px dashed rgba(0,0,0,.16)}
+.recipe--pink .recipe__face{background:var(--pink-soft)}
+.recipe--sage .recipe__face{background:var(--sage-soft)}
+.recipe--blue .recipe__face{background:var(--blue-soft)}
+.recipe--orange .recipe__face{background:var(--orange-soft)}
+.recipe--lav .recipe__face{background:var(--lav-soft)}
+.recipe h3{font-size:16px; flex:1}
+.recipe__tag{font-size:11px; font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 9px; white-space:nowrap}
+.recipe p{margin:8px 0 0; font-size:13px; color:#5A5148}
+.recipe ol{margin:8px 0 0; padding-left:20px; font-size:13px}
+.recipe li{margin:3px 0}
+.recipe .btn{margin-top:10px}
+
+/* 장보기 */
+.shop-add{display:flex; gap:8px; margin-top:12px}
+.shop-add input{flex:1; border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#fff}
+.shop-list{display:flex; flex-direction:column; gap:8px; margin-top:12px}
+.shop{display:flex; gap:10px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:11px 12px; font-size:14px}
+.shop input{width:20px; height:20px; accent-color:var(--sage)}
+.shop b{flex:1}
+.shop small{color:var(--muted); font-size:12px}
+.shop.is-done b{text-decoration:line-through; color:var(--muted)}
+.shop button{border:1px solid var(--line); background:#FFFDF8; border-radius:8px; font-size:12px; padding:3px 8px}
+
+/* 입력 시트 */
+.sheet{position:fixed; inset:0; z-index:50}
+.sheet[hidden]{display:none}
+.sheet__dim{position:absolute; inset:0; background:rgba(58,52,46,.45)}
+.sheet__box{position:absolute; left:0; right:0; bottom:0; max-width:640px; margin:0 auto; background:#FFFDF8; border-radius:22px 22px 0 0; padding:16px 18px calc(18px + env(safe-area-inset-bottom)); max-height:86vh; overflow:auto; border-top:3px dashed #D8CDBE}
+.sheet__head{display:flex; align-items:center; gap:10px}
+.sheet__face{width:46px; height:46px; border-radius:46% 54% 52% 48%/52% 46% 54% 48%; background:var(--pink-soft); display:grid; place-items:center; font-size:24px; border:2.5px dashed rgba(0,0,0,.16)}
+.sheet__head h3{flex:1; font-size:19px}
+.sheet__x{border:1px solid var(--line); background:#fff; width:34px; height:34px; border-radius:10px; font-size:20px; line-height:1}
+.field{margin-top:14px}
+.field>span{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+.seg{display:flex; gap:8px; flex-wrap:wrap}
+.seg button{flex:1; padding:10px 6px; border-radius:12px; border:1px solid var(--line); background:#fff; font-weight:700; white-space:nowrap}
+.seg button.is-on{background:var(--sage); border-color:var(--sage); color:#fff}
+.field input[type="number"],.field input[type="text"],.field input[type="date"],.field textarea,.field select{width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#fff}
+.field textarea{min-height:84px; resize:vertical}
+.sheet__actions{display:flex; gap:8px; margin-top:18px}
+.sheet__actions .btn{flex:1}
+
+/* 토스트 · 푸터 */
+.toast{position:fixed; left:50%; bottom:24px; transform:translate(-50%,80px); background:var(--ink); color:#fff; padding:10px 16px; border-radius:999px; font-size:14px; opacity:0; transition:.25s; z-index:60; max-width:90vw; text-align:center}
+.toast.is-on{transform:translate(-50%,0); opacity:1}
+.foot{margin-top:36px; font-size:12px; color:var(--muted); text-align:center; border-top:1px dashed var(--line); padding-top:16px}
+@media (min-width:560px){
+  .hero h1{font-size:27px}
+}

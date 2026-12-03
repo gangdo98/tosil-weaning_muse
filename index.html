@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>토실이 이유식 플래너 · 첫 숟가락부터 완료기까지</title>
+<meta name="description" content="토실이의 이유식을 월령별 단계로 계획해요. 첫 재료 3일 테스트, 주간 식단, 5가지 재료 이하 레시피, 장보기까지. 도완·명주 부부의 토실이네 페이지. 출산 예정일 2027. 4. 12, 이유식 시작 2027. 10.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23FBEDE2'/%3E%3Ctext x='50' y='71' font-size='54' text-anchor='middle'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261203a">
+</head>
+<body>
+<header class="top">
+  <div class="top__inner">
+    <a class="top__home" href="https://gangdo98.github.io/" rel="noopener">← 토실이네 포털</a>
+    <span class="top__by">Muse가 만든 페이지 <b>_muse</b></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 히어로: 이유식 시작 D-day / 현재 단계 -->
+  <section class="hero">
+    <div class="hero__face" aria-hidden="true"><span>🥣</span></div>
+    <div class="hero__main">
+      <p class="hero__eyebrow">토실이 이유식 플래너 · 첫 숟가락부터 완료기까지</p>
+      <h1 id="heroTitle">토실이 이유식 플래너</h1>
+      <p class="hero__dday" id="heroDday">이유식 시작 D-314</p>
+      <p class="hero__sub" id="heroSub">2027. 10. 12 시작 예정 · 생후 6개월</p>
+      <div class="hero__bar"><div class="hero__fill" id="heroFill" style="width:0%"></div><span class="hero__tick" id="heroTick" style="left:0%"></span></div>
+      <p class="hero__prog" id="heroProg">초기 이유식까지 기다리는 중</p>
+    </div>
+    <p class="sync" id="syncState" data-state="off"><span class="sync__dot" aria-hidden="true"></span><span class="sync__text">연결 확인 중…</span></p>
+  </section>
+
+  <p class="hint">⚠️ <b>새 재료는 한 번에 하나씩, 3일 동안</b> 아침에 소량으로 시작해요. 발진·구토·설사가 보이면 바로 중단하고 소아과에 상담하세요. 이 페이지는 일반적인 정보예요. 아기마다 달라요.</p>
+
+  <!-- 탭 -->
+  <nav class="tabs" role="tablist" aria-label="이유식 보기">
+    <button class="tab is-on" data-tab="stages" role="tab" type="button">🗺️ 단계</button>
+    <button class="tab" data-tab="foods" role="tab" type="button">✅ 첫 재료</button>
+    <button class="tab" data-tab="plan" role="tab" type="button">📅 주간 식단</button>
+    <button class="tab" data-tab="recipes" role="tab" type="button">🍳 레시피</button>
+    <button class="tab" data-tab="shop" role="tab" type="button">🛒 장보기</button>
+  </nav>
+
+  <!-- 단계 로드맵 -->
+  <section class="panel is-on" id="panel-stages" role="tabpanel">
+    <h2 class="sec">월령별 단계 로드맵 <small>토실이 날짜에 맞춰 자동 표시해요</small></h2>
+    <div class="stage-list" id="stageList"></div>
+    <div class="card" id="stageDetail"></div>
+  </section>
+
+  <!-- 첫 재료 체크리스트 -->
+  <section class="panel" id="panel-foods" role="tabpanel">
+    <h2 class="sec">첫 재료 체크 · 3일 테스트 <small id="foodsProg"></small></h2>
+    <p class="note">새 재료는 <b>한 번에 하나</b>만, <b>오전</b>에, <b>3일 동안</b> 같은 재료로. 테스트 중에는 다른 새 재료를 넣지 않아요. 알레르기 식품(달걀·밀·땅콩·생선·새우)은 특히 3일을 지켜요.</p>
+    <div class="food-cats" id="foodCats"></div>
+    <div class="card">
+      <b>🧪 테스트 중인 재료</b>
+      <div id="testingList" class="testing"></div>
+    </div>
+  </section>
+
+  <!-- 주간 식단 -->
+  <section class="panel" id="panel-plan" role="tabpanel">
+    <h2 class="sec">주간 식단 <small>월~일 · 한 끼씩 적어요</small></h2>
+    <section class="daynav card">
+      <button class="daynav__btn" id="prevWeek" type="button" aria-label="이전 주">‹</button>
+      <div class="daynav__mid">
+        <p id="weekLabel">2027년 10월 11일 주</p>
+        <button class="daynav__today" id="thisWeekBtn" type="button">이번 주로</button>
+      </div>
+      <button class="daynav__btn" id="nextWeek" type="button" aria-label="다음 주">›</button>
+    </section>
+    <div class="plan-actions">
+      <button class="btn btn--sage" id="samplePlanBtn" type="button">📋 첫 5주 식단표 채우기</button>
+      <button class="btn btn--ghost" id="clearWeekBtn" type="button">이번 주 지우기</button>
+    </div>
+    <p class="note">첫 5주 식단표: 쌀미음만 → 소고기 → 애호박 → 청경채 → 브로콜리 → 오이 → 달걀 테스트 → 밀 테스트 순서예요. 새 재료는 월·목에 시작하고, 일요일은 테스트 쉬는 날이에요. (이미 적힌 칸은 덮어쓰지 않아요)</p>
+    <div class="plan-list" id="planList"></div>
+  </section>
+
+  <!-- 레시피 -->
+  <section class="panel" id="panel-recipes" role="tabpanel">
+    <h2 class="sec">레시피 <small>재료 5가지 이하</small></h2>
+    <div class="card calc">
+      <b>🥣 배죽 물양 계산기</b>
+      <div class="calc__row">
+        <label>쌀 <input type="number" id="calcRice" value="30" min="5" max="200" step="5"> g</label>
+        <label>농도
+          <select id="calcRatio">
+            <option value="10">10배죽 · 초기</option>
+            <option value="7" selected>7배죽 · 중기</option>
+            <option value="5">5배죽 · 후기</option>
+            <option value="3">3배죽 · 진밥</option>
+          </select>
+        </label>
+      </div>
+      <p class="calc__out" id="calcOut">쌀 30g + 물 210ml → 완성 약 240g</p>
+      <p class="note">배죽은 쌀 1 : 물 N(부피 기준)이에요. 밥으로 만들 땐 밥 50g + 물 125ml가 5배죽이에요. 완성량은 쌀+물에서 졸아든 양을 뺀 대략값이에요.</p>
+    </div>
+    <div class="recipe-list" id="recipeList"></div>
+  </section>
+
+  <!-- 장보기 -->
+  <section class="panel" id="panel-shop" role="tabpanel">
+    <h2 class="sec">장보기 <small>이번 주 식단에서 자동 추천해요</small></h2>
+    <p class="note">이번 주 식단에 들어간 재료를 찾아서 위로 올려줘요. 직접 추가도 돼요.</p>
+    <form class="shop-add" id="shopAddForm">
+      <input type="text" id="shopAddInput" placeholder="예) 단호박 1개" maxlength="40" aria-label="장보기 추가">
+      <button class="btn btn--sage" type="submit">추가</button>
+    </form>
+    <div class="shop-list" id="shopList"></div>
+  </section>
+
+  <footer class="foot">
+    <p>🔗 <a href="https://gangdo98.github.io/tosil-daily_muse/" rel="noopener">토실이 일일 기록</a> · <a href="https://gangdo98.github.io/" rel="noopener">토실이네 포털</a></p>
+    <p>이유식 정보는 WHO·대한소아청소년과학회·AAP 권고의 일반 원칙이에요. 진료가 아니에요. 아기마다 달라서, 시작 시기와 재료는 담당 소아과와 상의하세요.</p>
+    <p>토실이 이유식 플래너 · Muse(_muse) · Firebase <code>tosil_story/weaning_muse/</code></p>
+  </footer>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet__dim" id="sheetDim"></div>
+  <div class="sheet__box">
+    <div class="sheet__head">
+      <div class="sheet__face" id="sheetFace">🥣</div>
+      <h3 id="sheetTitle">기록하기</h3>
+      <button class="sheet__x" id="sheetClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js?v=20261203a"></script>
+</body>
+</html>
